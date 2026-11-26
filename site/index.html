@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="Trouve des prises électriques accessibles et des lieux utiles près de toi en France. Données ouvertes, sources visibles, contributions identifiées.">
+  <title>Prise à Portée — trouver une prise près de soi</title>
+  <link rel="icon" href="./assets/prise.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script defer src="./assets/vendor/leaflet/leaflet.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Prise à Portée, accueil">
+      <img src="./assets/prise.svg" alt="" width="34" height="34">
+      <span>Prise <b>à Portée</b></span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <a href="#sources">Sources &amp; fiabilité</a>
+      <a class="nav-contribute" href="https://github.com/lemeilleurhackeur65645-cell/prise-a-portee-france/issues/new?template=proposer-une-prise.yml" target="_blank" rel="noreferrer">Proposer un lieu <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> FRANCE MÉTROPOLITAINE</p>
+        <h1>Un peu de batterie.<br><span>Un endroit où se poser.</span></h1>
+        <p class="intro-copy">Repère les prises signalées sur la carte et les lieux publics utiles autour de toi. Chaque information affiche sa source.</p>
+      </div>
+      <div class="intro-note">
+        <span class="note-icon" aria-hidden="true">i</span>
+        <p>Les données ouvertes ne recensent pas toutes les prises. Un lieu suggéré n'est pas une garantie d'accès à une prise.</p>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Carte et résultats">
+      <aside class="sidebar">
+        <div class="search-panel">
+          <label for="place-search">Où cherches-tu ?</label>
+          <form id="search-form" role="search">
+            <input id="place-search" name="q" type="search" placeholder="Ville, adresse, lieu…" autocomplete="off">
+            <button type="submit" class="icon-button" aria-label="Rechercher">⌕</button>
+          </form>
+          <button id="locate-button" class="location-button" type="button"><span aria-hidden="true">◎</span> Autour de moi</button>
+        </div>
+
+        <div class="area-row">
+          <div>
+            <p class="eyebrow">ZONE AFFICHÉE</p>
+            <strong id="area-label">France métropolitaine</strong>
+          </div>
+          <button id="load-button" type="button" class="primary-button">Chercher dans cette zone</button>
+        </div>
+
+        <div class="filter-panel">
+          <p class="eyebrow">AFFICHER SUR LA CARTE</p>
+          <label class="filter-option">
+            <input type="checkbox" id="filter-outlets" checked>
+            <span class="legend-dot outlet"></span>
+            <span><strong>Prises signalées</strong><small>Dans OpenStreetMap</small></span>
+            <span class="count" id="count-outlets">—</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" id="filter-libraries">
+            <span class="legend-dot library"></span>
+            <span><strong>Bibliothèques</strong><small>Lieux potentiels, prise non garantie</small></span>
+            <span class="count" id="count-libraries">—</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" id="filter-community" checked>
+            <span class="legend-dot community"></span>
+            <span><strong>Communauté</strong><small>Ajouts non certifiés</small></span>
+            <span class="count" id="count-community">—</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" id="filter-ev">
+            <span class="legend-dot ev"></span>
+            <span><strong>Bornes pour véhicules</strong><small>À distinguer des prises classiques</small></span>
+            <span class="count" id="count-ev">—</span>
+          </label>
+        </div>
+
+        <div id="status" class="status-box" role="status" aria-live="polite">
+          <span class="status-mark" aria-hidden="true">↗</span>
+          <p>Déplace la carte vers un lieu, puis lance la recherche dans cette zone.</p>
+        </div>
+        <div class="result-heading">
+          <div><p class="eyebrow">RÉSULTATS</p><h2 id="result-title">À explorer</h2></div>
+          <span id="result-count" class="result-total">0</span>
+        </div>
+        <ol id="result-list" class="result-list" aria-label="Lieux trouvés"></ol>
+        <a class="contribute-card" href="https://github.com/lemeilleurhackeur65645-cell/prise-a-portee-france/issues/new?template=proposer-une-prise.yml" target="_blank" rel="noreferrer">
+          <span class="contribute-symbol" aria-hidden="true">＋</span>
+          <span><strong>Tu connais une prise ?</strong><small>Propose un lieu à la communauté</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </aside>
+
+      <div class="map-frame">
+        <div id="map" role="application" aria-label="Carte interactive des prises en France"></div>
+        <div class="map-hint"><span class="legend-dot outlet"></span> Prise signalée <span class="hint-separator">·</span> <span class="legend-dot library"></span> Lieu potentiel</div>
+        <div id="map-error" class="map-error" hidden>La carte ne s'est pas chargée. Vérifie ta connexion, puis actualise la page.</div>
+        <div class="map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noreferrer">ODbL</a></div>
+      </div>
+    </section>
+
+    <section id="sources" class="sources-section">
+      <div class="sources-heading">
+        <p class="eyebrow">TRANSPARENCE DES DONNÉES</p>
+        <h2>Une carte utile, sans faire semblant d'être exhaustive.</h2>
+        <p>Les marqueurs ne veulent pas tous dire la même chose. Regarde leur origine avant de te déplacer.</p>
+      </div>
+      <div class="source-cards">
+        <article class="source-card">
+          <span class="source-icon outlet">⌁</span>
+          <h3>Prise signalée</h3>
+          <p>Un contributeur OpenStreetMap a renseigné un équipement électrique ou une alimentation dans le lieu.</p>
+          <a href="https://wiki.openstreetmap.org/wiki/Tag:power%3Doutlet" target="_blank" rel="noreferrer">Voir le balisage OSM ↗</a>
+        </article>
+        <article class="source-card">
+          <span class="source-icon library">▤</span>
+          <h3>Bibliothèque publique</h3>
+          <p>Adresse issue du jeu du Ministère de la Culture. Le jeu ne recense pas les prises : appelle le lieu pour vérifier.</p>
+          <a href="https://www.data.gouv.fr/datasets/bibliotheques-publiques" target="_blank" rel="noreferrer">Jeu de données · Licence Ouverte 2.0 ↗</a>
+        </article>
+        <article class="source-card">
+          <span class="source-icon community">＋</span>
+          <h3>Contribution communautaire</h3>
+          <p>Ajout proposé par une personne. Il reste identifié comme non certifié, même après sa publication sur la carte.</p>
+          <a href="https://github.com/lemeilleurhackeur65645-cell/prise-a-portee-france/issues/new?template=proposer-une-prise.yml" target="_blank" rel="noreferrer">Proposer un lieu ↗</a>
+        </article>
+      </div>
+      <p class="sources-footnote">La carte s'appuie sur des données ouvertes et communautaires, pas sur une inspection sur place. L'accès, les horaires et la disponibilité peuvent changer. Respecte les règles du lieu et demande l'autorisation avant d'utiliser une prise.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="./"><img src="./assets/prise.svg" alt="" width="26" height="26"><span>Prise <b>à Portée</b></span></a>
+    <span>Un projet ouvert, sans compte et sans suivi publicitaire.</span>
+    <a href="https://github.com/lemeilleurhackeur65645-cell/prise-a-portee-france" target="_blank" rel="noreferrer">Code source ↗</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+name: Proposer un lieu
+description: Signaler une prise électrique accessible au public ou une information à corriger.
+title: "[Lieu à vérifier] "
+labels:
+  - contribution-communautaire
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les propositions restent identifiées comme contributions de la communauté et ne sont pas vérifiées sur place par le projet.
+        N'indique pas de données personnelles. Évite les prises situées dans des espaces privés ou sans autorisation d'accès.
+  - type: input
+    id: place
+    attributes:
+      label: Nom du lieu
+      placeholder: Bibliothèque, café, gare…
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Adresse ou lien cartographique
+      placeholder: Adresse complète ou URL OpenStreetMap
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Qu'as-tu observé ?
+      description: Précise le type de prise, l'accès public, les conditions d'utilisation et la date de ton observation.
+    validations:
+      required: true
+  - type: input
+    id: contributor
+    attributes:
+      label: Nom ou pseudonyme à afficher (facultatif)
+      description: Ce texte sera public si la proposition est retenue.
